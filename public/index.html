@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Murmur Anonymous Chat</title>
+<title>Buttery Chat Anonymous Chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
@@ -220,7 +220,7 @@ button.chip:hover{background:var(--glass-2)}
 <body>
 <header>
   <div class="wrap nav">
-    <button class="logo" data-go="home" aria-label="Murmur home"><i></i>Murmur</button>
+    <button class="logo" data-go="home" aria-label="Buttery Chat home"><i></i>Buttery Chat</button>
     <nav class="links" aria-label="Main">
       <button data-scroll="how">How it works</button>
       <button data-go="rooms">Rooms</button>
@@ -267,13 +267,13 @@ button.chip:hover{background:var(--glass-2)}
     </section>
 
     <section class="block" id="about">
-      <h2>Why Murmur exists</h2>
-      <p>Some things are easier to say to someone who doesn't know you. Murmur is a place for those conversations.</p>
+      <h2>Why Buttery Chat exists</h2>
+      <p>Some things are easier to say to someone who doesn't know you. Buttery Chat is a place for those conversations.</p>
       <div class="about">
         <div class="glass"><h3>Nothing to perform</h3><p>There are no profiles to polish and no history that follows you. Each chat starts from zero.</p></div>
         <div class="glass"><h3>Anonymous, still moderated</h3><p>Rate limits, spam filters, reporting and blocking are part of the product from day one. <a href="#safety">See how safety works</a>.</p></div>
         <div class="glass"><h3>Keep the good ones</h3><p>If a chat clicks, you can both tap Add friend and talk again later. Images and GIFs work too. Voice and video come later.</p></div>
-        <div class="glass"><h3>Adults only</h3><p>Murmur is for people aged 18 and over. You confirm your age before every first match.</p></div>
+        <div class="glass"><h3>Adults only</h3><p>Buttery Chat is for people aged 18 and over. You confirm your age before every first match.</p></div>
       </div>
     </section>
   </div>
@@ -344,21 +344,21 @@ button.chip:hover{background:var(--glass-2)}
 <!-- SAFETY -->
 <main id="v-safety" class="view">
   <div class="wrap">
-    <div class="pagehead"><h1>Safety centre</h1><p>Anonymous does not mean unmoderated. This is what Murmur does, and what we ask of you.</p></div>
+    <div class="pagehead"><h1>Safety centre</h1><p>Anonymous does not mean unmoderated. This is what Buttery Chat does, and what we ask of you.</p></div>
     <div class="cards">
       <div class="glass"><h3>Community guidelines</h3><ul><li>No harassment, threats or hate speech.</li><li>No sexual content involving anyone, and none directed at someone who hasn't asked for it.</li><li>No spam, scams or advertising.</li><li>No sharing other people's personal information.</li></ul></div>
       <div class="glass"><h3>Report and block</h3><p>Every chat has a Report &amp; block button. Reporting ends the chat, blocks the stranger from matching with you again and sends the last 20 messages to moderators for review. Reporting a friend also removes them from your friends.</p></div>
       <div class="glass"><h3>What we store</h3><ul><li>No account, email or phone number.</li><li>1-to-1 and friend messages, including images, are never saved. They pass through the server and are gone.</li><li>Rooms keep only their last 30 messages, in memory.</li><li>Your friend list is saved against a random key kept in your browser.</li><li>A hashed network identifier is kept to enforce blocks and bans.</li></ul></div>
       <div class="glass"><h3>Images and GIFs</h3><ul><li>Images from other people stay blurred until you tap them.</li><li>Images are resized on your device, which also removes location and camera details.</li><li>Images work in 1-to-1 and friend chats only. Rooms allow text and GIFs.</li><li>GIFs come from GIPHY, filtered to its PG-13 rating.</li></ul></div>
-      <div class="glass"><h3>Age safeguards</h3><p>Murmur is strictly 18+. You confirm your age before matching, and you can report anyone who seems under 18.</p></div>
+      <div class="glass"><h3>Age safeguards</h3><p>Buttery Chat is strictly 18+. You confirm your age before matching, and you can report anyone who seems under 18.</p></div>
       <div class="glass"><h3>Spam and rate limits</h3><p>Sending more than five messages in five seconds, or more than three images in 30 seconds, drops the extra ones. Anyone reported by several different people is blocked for 24 hours.</p></div>
-      <div class="glass"><h3>If you need help now</h3><p>Murmur is not a crisis service. If you or someone you're talking to is in danger, contact local emergency services or a helpline in your country.</p></div>
+      <div class="glass"><h3>If you need help now</h3><p>Buttery Chat is not a crisis service. If you or someone you're talking to is in danger, contact local emergency services or a helpline in your country.</p></div>
     </div>
     <div class="cta"><button class="btn primary" data-go="chat">Start Anonymous Chat</button></div>
   </div>
 </main>
 
-<footer><div class="wrap"><span>Murmur · placeholder name · 18+</span><span>Community guidelines · Privacy · Contact</span></div></footer>
+<footer><div class="wrap"><span>Buttery Chat · 18+</span><span>Community guidelines · Privacy · Contact</span></div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <form class="box" id="rpForm">
@@ -379,7 +379,7 @@ const $=id=>document.getElementById(id);
 const INTERESTS=["Music","Gaming","Movies","Late night talks","Relationships","Random thoughts","Books","Travel","Memes","Cricket","Tech","Food"];
 const EMOJI=["😊","😂","🥲","😅","😍","🤔","😴","🙃","👍","🙏","🔥","💜","🎧","🎮","🌙","✨","👋","🫠"];
 const ROOMS=[{id:"music",n:"Music lovers",i:"🎧"},{id:"late-night",n:"Late night talks",i:"🌙"},{id:"gaming",n:"Gaming",i:"🎮"},{id:"relationships",n:"Relationships",i:"💜"},{id:"random",n:"Random thoughts",i:"💭"}];
-const TOKEN_KEY="murmur_token";
+const TOKEN_KEY="Buttery Chat_token";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let FEAT={gifs:false,images:true};
 function store(k,v){try{localStorage.setItem(k,v);}catch(_){}}
