@@ -196,6 +196,40 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .gifgrid img{width:100%;height:100%;object-fit:cover;display:block}
 .gifnote{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}
 
+/* mode switch on home */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:700;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px rgba(192,132,252,.35)}
+.seg button[aria-pressed="true"] svg{color:var(--neon)}
+.modenote{font-size:13px;color:var(--muted);text-align:center;margin-top:-6px}
+
+/* video chat */
+.cbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.chatcol{flex:1;min-height:0;display:flex;flex-direction:column;min-width:0}
+.vstage{position:relative;flex:none;height:46%;min-height:200px;background:#05040a;overflow:hidden}
+.vstage video{display:block}
+#rv{width:100%;height:100%;object-fit:cover;background:#05040a}
+#lv{position:absolute;right:12px;bottom:12px;width:28%;max-width:170px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.18);transform:scaleX(-1);background:#111;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#lv.off{opacity:.25}
+.vstage.veil #rv{filter:blur(30px);transform:scale(1.08)}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:14px}
+.vmsg .ring{margin:0 auto 12px}
+.veilbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(11,9,20,.82)}
+.vctl{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+.vctl .round{width:44px;height:44px;background:rgba(11,9,20,.7);backdrop-filter:blur(6px)}
+.vctl .round.offbtn{background:var(--danger);color:#fff}
+#v-chat:not(.video) .vstage{display:none}
+#v-chat.video .bigcard{padding:10px 8px;gap:4px}
+#v-chat.video .pair{display:none}
+#v-chat.video .bigcard h2{font-size:20px}
+#v-chat.video .bigcard .ring{width:40px;height:40px}
+@media(min-width:900px){
+  #v-chat.video .cbody{flex-direction:row}
+  #v-chat.video .vstage{flex:1;height:auto}
+  #v-chat.video .chatcol{flex:none;width:380px;border-left:1px solid var(--line)}
+  #lv{width:22%;max-width:220px}
+}
+
 /* lists: friends and rooms */
 .split{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr)}
 .list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--bg)}
@@ -287,6 +321,10 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+  <symbol id="i-video-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10 6h3a3 3 0 0 1 3 3v3m0 4a3 3 0 0 1-3 2H6a3 3 0 0 1-3-3V9a3 3 0 0 1 2-2.8M16 10l5-3v10"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></symbol>
   <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 9c3-2 6-2 9 0 3-2 6-2 9 0 0 5-3 7-5 7-2 0-3-2-4-2s-2 2-4 2c-2 0-5-2-5-7z"/></symbol>
 </svg>
 
@@ -314,6 +352,12 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
             <p>Talk to a stranger. No sign-up, no profile, no pressure.</p>
             <span class="online"><span class="dot"></span><b data-online>0</b> online now</span>
           </div>
+
+          <div class="seg" role="group" aria-label="Chat type" id="modeSeg">
+            <button type="button" data-mode="text" aria-pressed="true"><svg><use href="#i-chat"/></svg>Text</button>
+            <button type="button" data-mode="video" aria-pressed="false"><svg><use href="#i-video"/></svg>Video</button>
+          </div>
+          <p class="modenote" id="modeNote" hidden>Your camera and mic turn on only when you tap Start. A stranger's video stays blurred until you tap it.</p>
 
           <div class="card" id="intCard">
             <div class="row"><span class="grow label">Match by interests</span>
@@ -351,8 +395,22 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
         <button class="icon" id="bReport" aria-label="Report and block" title="Report and block"><svg><use href="#i-flag"/></svg></button>
         <button class="icon warn" id="bEnd" aria-label="End chat" title="End chat"><svg><use href="#i-x"/></svg></button>
       </div>
-      <div class="scroll"><div class="msgs" id="msgs"></div></div>
-      <form class="composer" id="form" autocomplete="off"></form>
+      <div class="cbody">
+        <div class="vstage veil" id="vstage">
+          <video id="rv" autoplay playsinline></video>
+          <div class="vmsg" id="vmsg"></div>
+          <button type="button" class="btn sm veilbtn" id="veilBtn" hidden>Tap to show video</button>
+          <video id="lv" autoplay playsinline muted></video>
+          <div class="vctl">
+            <button type="button" class="round" id="bMic" aria-label="Mute microphone" title="Mute microphone"><svg><use href="#i-mic"/></svg></button>
+            <button type="button" class="round" id="bCam" aria-label="Turn camera off" title="Turn camera off"><svg><use href="#i-video"/></svg></button>
+          </div>
+        </div>
+        <div class="chatcol">
+          <div class="scroll"><div class="msgs" id="msgs"></div></div>
+          <form class="composer" id="form" autocomplete="off"></form>
+        </div>
+      </div>
     </section>
 
     <!-- FRIENDS -->
@@ -434,6 +492,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
             <div class="card"><h3>Report and block</h3><p>The flag icon in every chat reports and blocks. Reporting ends the chat, stops you being matched with that person again and sends the last 20 messages to moderators. Reporting a friend also removes them.</p></div>
             <div class="card"><h3>What we store</h3><ul><li>No account, email or phone number.</li><li>1-to-1 and friend messages, including images, are never saved.</li><li>Rooms keep only their last 30 messages, in memory.</li><li>Your friend list is saved against a random key kept in your browser.</li><li>A hashed network identifier is kept to enforce blocks and bans.</li></ul></div>
             <div class="card"><h3>Images and GIFs</h3><ul><li>Images from other people stay blurred until you tap them.</li><li>Images are resized on your device, which also removes location and camera details.</li><li>Images work in 1-to-1 and friend chats. Rooms allow text and GIFs.</li><li>GIFs come from GIPHY, filtered to its PG-13 rating.</li></ul></div>
+            <div class="card"><h3>Video chat</h3><ul><li>Your camera and mic turn on only after you tap Start video chat, and switch off when you leave.</li><li>A stranger's video stays blurred until you tap it.</li><li>Video goes directly between the two browsers and is never recorded or saved by Buttery Chat.</li><li>Showing nudity or sexual content on camera to someone who hasn't asked for it gets you reported and blocked.</li></ul></div>
             <div class="card"><h3>Adults only</h3><p>Buttery Chat is strictly 18+. You confirm your age before chatting, and you can report anyone who seems under 18.</p></div>
             <div class="card"><h3>Spam limits</h3><p>More than five messages in five seconds, or three images in 30 seconds, and the extras are dropped. Anyone reported by several different people is blocked for 24 hours.</p></div>
             <div class="card"><h3>If you need help now</h3><p>Buttery Chat is not a crisis service. If you or someone you're talking to is in danger, contact local emergency services or a helpline in your country.</p></div>
@@ -476,7 +535,8 @@ const EMOJI=["😊","😂","🥲","😅","😍","🤔","😴","🙃","👍","�
 const ROOMS=[{id:"music",n:"Music lovers",i:"🎧",d:"Songs, artists, playlists"},{id:"late-night",n:"Late night talks",i:"🌙",d:"For when you can't sleep"},{id:"gaming",n:"Gaming",i:"🎮",d:"Find a squad, rant about ranked"},{id:"relationships",n:"Relationships",i:"💜",d:"Advice, venting, stories"},{id:"random",n:"Random thoughts",i:"💭",d:"Anything goes (within the rules)"}];
 const TOKEN_KEY="butterychat_token";
 const isDesk=()=>matchMedia("(min-width:900px)").matches;
-let FEAT={gifs:false,images:true};
+let FEAT={gifs:false,images:true,video:false};
+let MODE="text";try{if(localStorage.getItem("bc_mode")==="video")MODE="video";}catch(_){}
 
 /* ---------- small helpers ---------- */
 function store(k,v){try{localStorage.setItem(k,v);}catch(_){}}
@@ -587,6 +647,7 @@ function route(){let v=current();
   if(v==="friends"||v==="dm")renderFriends();
   if(v==="rooms"||v==="room")renderRooms();
   if(v==="chat")chatC.focus();
+  if(v!=="chat"&&S.state!=="live"&&S.state!=="wait")stopCamera();
   updateResume();}
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return;}
@@ -602,12 +663,13 @@ function open(){
   ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
   ws.onopen=()=>{send({t:"auth",token:load(TOKEN_KEY)||load("Buttery Chat_token")||load("murmur_token")});if(room)send({t:"join",room:room.id});};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}handle(m);};
-  ws.onclose=()=>{F.authed=false;F.list.forEach(f=>f.online=false);renderFriends();
+  ws.onclose=()=>{closePeer();F.authed=false;F.list.forEach(f=>f.online=false);renderFriends();
     if(S.state==="live")end("Connection lost. Tap NEW to find someone else.");else if(S.state==="wait"){S.state="idle";updateChat();go("home",true);}
     if(!open.banned)setTimeout(open,2500);};
 }
 function handle(m){switch(m.t){
-  case "hello":S.me=m.name;setMe();if(m.features){FEAT=m.features;composers.forEach(c=>c.refresh());}break;
+  case "hello":S.me=m.name;setMe();if(m.features){FEAT=m.features;V.ice=m.features.ice||V.ice;V.relayOnly=!!m.features.relayOnly;composers.forEach(c=>c.refresh());renderMode();}break;
+  case "rtc":onRtc(m.data);break;
   case "auth_ok":store(TOKEN_KEY,m.token);F.authed=true;mergeFriends(m.friends);updateChat();break;
   case "online":$$("[data-online]").forEach(e=>e.textContent=Number(m.n).toLocaleString("en-US"));roomCounts=m.rooms||{};renderRooms();break;
   case "matched":matched(m);break;
@@ -648,10 +710,54 @@ function addInt(n){n=n.trim().replace(/\s+/g," ").slice(0,30);if(!n)return;
 $("intForm").onsubmit=e=>{e.preventDefault();addInt($("intInput").value);$("intInput").value="";};
 $("useInt").onchange=()=>{store("bc_useint",$("useInt").checked?"1":"0");renderInts();};
 $("age").onchange=()=>store("bc_age",$("age").checked?"1":"0");
-function start(){
+async function start(){
   if(S.state==="live"||S.state==="wait")return go("chat");
   if(!$("age").checked){if(current()!=="home")go("home");toast("Please confirm you're 18 or older to start.");$("ageRow").scrollIntoView({block:"center",behavior:"smooth"});return;}
+  if(MODE==="video"&&!(await ensureCamera()))return;
   if(!find())return;go("chat");}
+
+/* ---------- text / video mode ---------- */
+function renderMode(){if(!FEAT.video&&MODE==="video")MODE="text";
+  $("modeSeg").hidden=!FEAT.video;
+  $$("#modeSeg [data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===MODE));
+  $("modeNote").hidden=MODE!=="video";updateResume();}
+$$("#modeSeg [data-mode]").forEach(b=>b.onclick=()=>{MODE=b.dataset.mode;try{localStorage.setItem("bc_mode",MODE);}catch(_){}renderMode();});
+
+/* ---------- video calls (WebRTC, peer-to-peer) ---------- */
+const V={stream:null,pc:null,queue:[],ice:[{urls:["stun:stun.l.google.com:19302"]}],relayOnly:false,mic:true,cam:true};
+function vmsg(html){const e=$("vmsg");e.innerHTML=html||"";e.hidden=!html;}
+async function ensureCamera(){
+  if(V.stream&&V.stream.getTracks().some(t=>t.readyState==="live"))return true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("This browser can't do video chat. Try Chrome, Safari or Firefox, or use text chat.");return false;}
+  try{V.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
+  catch(e){toast(e&&e.name==="NotAllowedError"?"Camera or mic blocked. Allow them in your browser's site settings, or switch to Text.":"Couldn't start your camera. Check that no other app is using it.");return false;}
+  V.mic=true;V.cam=true;paintCtl();$("lv").srcObject=V.stream;return true;}
+function stopCamera(){closePeer();if(V.stream){V.stream.getTracks().forEach(t=>t.stop());V.stream=null;$("lv").srcObject=null;}}
+function paintCtl(){const m=$("bMic"),c=$("bCam");
+  m.innerHTML=svg(V.mic?"mic":"mic-off");m.classList.toggle("offbtn",!V.mic);m.title=m.ariaLabel=V.mic?"Mute microphone":"Unmute microphone";
+  c.innerHTML=svg(V.cam?"video":"video-off");c.classList.toggle("offbtn",!V.cam);c.title=c.ariaLabel=V.cam?"Turn camera off":"Turn camera on";
+  $("lv").classList.toggle("off",!V.cam);}
+$("bMic").onclick=()=>{V.mic=!V.mic;if(V.stream)V.stream.getAudioTracks().forEach(t=>t.enabled=V.mic);paintCtl();};
+$("bCam").onclick=()=>{V.cam=!V.cam;if(V.stream)V.stream.getVideoTracks().forEach(t=>t.enabled=V.cam);paintCtl();};
+$("veilBtn").onclick=()=>{$("vstage").classList.remove("veil");$("veilBtn").hidden=true;};
+function closePeer(){if(V.pc){try{V.pc.close();}catch(_){}V.pc=null;}V.queue=[];$("rv").srcObject=null;
+  $("vstage").classList.add("veil");$("veilBtn").hidden=true;}
+async function startPeer(initiator){closePeer();
+  const pc=V.pc=new RTCPeerConnection({iceServers:V.ice,iceTransportPolicy:V.relayOnly?"relay":"all"});
+  V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
+  pc.ontrack=e=>{if(V.pc!==pc)return;$("rv").srcObject=e.streams[0];vmsg("");$("veilBtn").hidden=!$("vstage").classList.contains("veil");};
+  pc.onicecandidate=e=>{if(e.candidate&&V.pc===pc)send({t:"rtc",data:{candidate:e.candidate}});};
+  pc.onconnectionstatechange=()=>{if(V.pc!==pc)return;
+    if(pc.connectionState==="failed")vmsg("Video couldn't connect on this network.<br>You can keep texting, or tap SKIP.");
+    if(pc.connectionState==="disconnected")vmsg("Video connection dropped…");};
+  vmsg('<div><div class="ring"></div>Connecting video…</div>');
+  if(initiator){try{await pc.setLocalDescription(await pc.createOffer());send({t:"rtc",data:{sdp:pc.localDescription}});}catch(_){vmsg("Video couldn't start.");}}}
+async function onRtc(d){const pc=V.pc;if(!pc||!d)return;
+  try{if(d.sdp){await pc.setRemoteDescription(d.sdp);
+      for(const c of V.queue.splice(0))await pc.addIceCandidate(c).catch(()=>{});
+      if(d.sdp.type==="offer"){await pc.setLocalDescription(await pc.createAnswer());send({t:"rtc",data:{sdp:pc.localDescription}});}}
+    else if(d.candidate){if(pc.remoteDescription)await pc.addIceCandidate(d.candidate).catch(()=>{});else V.queue.push(d.candidate);}
+  }catch(_){}}
 
 /* ---------- 1-to-1 chat ---------- */
 const chatC=makeComposer($("form"),{id:"c",placeholder:"Message",images:true,skip:()=>skip(),
@@ -672,16 +778,18 @@ function updateChat(){const live=S.state==="live",k=chatC.skipBtn;chatC.setEnabl
   else{k.textContent="NEW";k.classList.add("go");}
   updateResume();}
 function skip(){
-  if(S.state==="wait"){send({t:"leave"});S.state="ended";$("msgs").innerHTML="";showEnded("You stopped searching.");return;}
+  if(S.state==="wait"){send({t:"leave"});S.state="ended";$("msgs").innerHTML="";vmsg("");showEnded("You stopped searching.");return;}
   if(S.state==="live"){if(!S.arm){S.arm=setTimeout(()=>{S.arm=null;updateChat();},3000);updateChat();return;}
     disarm();send({t:"leave"});end("You skipped "+S.them+".",true);}
   find();}
 function find(){
-  if(!send({t:"find",age:true,interests:$("useInt").checked?INTS:[]})){toast("Can't reach the chat server. Trying again…");return false;}
+  if(MODE==="video"&&!(V.stream&&V.stream.active)){ensureCamera().then(ok=>{if(ok)find();});return false;}
+  if(!send({t:"find",age:true,mode:MODE,interests:$("useInt").checked?INTS:[]})){toast("Can't reach the chat server. Trying again…");return false;}
+  closePeer();$("v-chat").classList.toggle("video",MODE==="video");if(MODE==="video")vmsg('<div><div class="ring"></div>Finding someone with their camera on…</div>');
   disarm();S.state="wait";S.them=null;clearInterval(S.tick);
   $("themName").textContent="Looking for someone…";blank($("themAv"));status("off","searching");
   const box=$("msgs");box.innerHTML="";const c=document.createElement("div");c.className="bigcard";
-  const want=$("useInt").checked&&INTS.length?"who likes "+INTS.slice(0,3).join(", "):"to talk to";
+  const want=($("useInt").checked&&INTS.length?"who likes "+INTS.slice(0,3).join(", "):"to talk to")+(MODE==="video"?" on video":"");
   c.innerHTML='<div class="ring"></div><h2>Finding a stranger</h2><p></p>';c.querySelector("p").textContent="Looking for someone "+want+". This usually takes a few seconds.";
   box.appendChild(c);updateChat();return true;}
 function matched(m){disarm();S.them=m.name;S.theirs=m.interests||[];S.state="live";S.typing=null;S.asked=false;S.isFriend=!!m.friends;
@@ -695,8 +803,10 @@ function matched(m){disarm();S.them=m.name;S.theirs=m.interests||[];S.state="liv
   box.appendChild(c);
   S.t0=Date.now();clearInterval(S.tick);$("timer").textContent="00:00";
   S.tick=setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");},1000);
+  if(m.video&&V.stream)startPeer(!!m.initiator);
   updateChat();ping();if(current()!=="chat")toast("Matched with "+S.them+". Tap Return.");chatC.focus();}
 function end(msg,quiet){if(S.state!=="live")return;clearTyping();disarm();S.state="ended";clearInterval(S.tick);status("off","left the chat");
+  closePeer();if($("v-chat").classList.contains("video"))vmsg("Chat ended.");
   if(quiet)sys($("msgs"),msg);else showEnded(msg);updateChat();}
 function showEnded(msg){const box=$("msgs");const c=document.createElement("div");c.className="bigcard";
   c.innerHTML='<p></p><button class="btn primary">Find someone new</button>';c.querySelector("p").textContent=msg;c.querySelector("button").onclick=()=>find();
@@ -715,7 +825,7 @@ function friendAdded(f){const had=F.list.has(f.id);mergeFriends([f]);
   if(S.state==="live"&&f.name===S.them){S.isFriend=true;updateChat();if(!had)sys($("msgs"),"You and "+f.name+" are now friends. Message each other anytime you're both online.");}
   else if(!had)toast("You and "+f.name+" are now friends.");}
 function updateResume(){const active=S.state==="live"||S.state==="wait";const show=active&&!["chat","home"].includes(current());$("resume").hidden=!show;
-  $$(".start").forEach(b=>b.lastChild.textContent=active?"Return to chat":"Start chatting");
+  $$(".start").forEach(b=>b.lastChild.textContent=active?"Return to chat":MODE==="video"?"Start video chat":"Start chatting");
   if(show)$("resumeText").textContent=S.state==="live"?"Chatting with "+S.them:"Looking for a stranger…";}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&current()==="chat"&&!$("modal").classList.contains("on")&&!document.querySelector(".pop.on"))skip();});
 
@@ -782,7 +892,7 @@ function openRoom(r){if(!room||room.id!==r.id){room=r;$("rName").textContent=r.n
   go("room");renderRooms();roomC.focus();}
 function leaveRoom(){send({t:"leave_room"});room=null;renderRooms();}
 
-renderInts();setMe();updateChat();renderFriends();renderRooms();open();route();
+renderInts();renderMode();paintCtl();setMe();updateChat();renderFriends();renderRooms();open();route();
 })();
 </script>
 </body>
