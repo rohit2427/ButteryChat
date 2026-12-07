@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buttery Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one dark world. Glass panels float over two slow violet glows;
+   neon is reserved for the primary action and live status. Single theme by choice. */
+:root{
+  color-scheme:dark;
+  --bg:#07060d;
+  --bg-2:#0e0b1a;
+  --glass:rgba(255,255,255,.045);
+  --glass-2:rgba(255,255,255,.08);
+  --line:rgba(190,160,255,.16);
+  --text:#ece8f7;
+  --muted:#9d96b8;
+  --violet:#8b5cf6;
+  --neon:#c084fc;
+  --hot:#e879f9;
+  --ok:#4ade80;
+  --warn:#fbbf24;
+  --danger:#fb7185;
+  --display:"Outfit","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px;
+  --glow:0 0 0 1px rgba(192,132,252,.35),0 0 28px rgba(139,92,246,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(110px);pointer-events:none}
+body::before{width:560px;height:560px;left:-160px;top:-180px;background:rgba(139,92,246,.34);animation:drift 22s ease-in-out infinite alternate}
+body::after{width:480px;height:480px;right:-160px;top:320px;background:rgba(232,121,249,.16);animation:drift 28s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(70px,50px)}}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--neon)}
+:focus-visible{outline:2px solid var(--neon);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--glass);padding:11px 18px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:hover{background:var(--glass-2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--violet),var(--hot));border-color:transparent;color:#fff;box-shadow:var(--glow)}
+.btn.primary:hover{box-shadow:0 0 0 1px rgba(232,121,249,.6),0 0 40px rgba(192,132,252,.7)}
+.btn.danger{color:var(--danger);border-color:rgba(251,113,133,.35)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);display:inline-block;flex:none}
+.dot.wait{background:var(--warn);box-shadow:0 0 10px var(--warn);animation:pulse 1s infinite}
+.dot.off{background:var(--muted);box-shadow:none}
+@keyframes pulse{50%{opacity:.3}}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(7,6,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:21px;background:none;border:0;padding:0}
+.logo i{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--violet),var(--hot));box-shadow:var(--glow);display:grid;place-items:center}
+.logo i::before{content:"";width:12px;height:3px;border-radius:2px;background:#fff;box-shadow:0 -6px 0 -0.5px rgba(255,255,255,.6),0 6px 0 -0.5px rgba(255,255,255,.6)}
+.links{display:flex;gap:4px;margin-left:auto}
+.links button{background:none;border:0;padding:8px 12px;border-radius:10px;color:var(--muted);font-weight:500;font-size:15px}
+.links button:hover,.links button[aria-current="page"]{color:var(--text);background:var(--glass)}
+@media(max-width:760px){.links{display:none}.nav .btn{margin-left:auto}}
+
+.demo-note{font-size:13px;color:var(--muted);text-align:center;padding:8px 20px;border-bottom:1px solid var(--line);background:rgba(139,92,246,.08)}
+
+/* views */
+.view{display:none;padding:40px 0 72px}
+.view.on{display:block}
+
+/* home */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--neon);padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass)}
+.hero h1{font-size:clamp(40px,6.4vw,72px);font-weight:700;margin:20px 0}
+.hero h1 span{display:block}
+.hero h1 .lit{background:linear-gradient(90deg,var(--neon),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 42px rgba(192,132,252,.45)}
+.hero p.sub{font-size:18px;color:var(--muted);max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0}
+.cta .btn{padding:14px 22px;font-size:16px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:8px}
+.facts b{color:var(--text);font-variant-numeric:tabular-nums}
+.preview{padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(139,92,246,.18)}
+.preview .bar{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:14px}
+.preview .msgs{min-height:230px;padding-top:14px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+
+section.block{margin-top:88px}
+section.block h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+section.block>p{color:var(--muted);max-width:60ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.steps .glass{padding:22px}
+.steps .n{font-family:var(--display);font-size:15px;font-weight:600;color:var(--neon)}
+.steps h3{font-size:20px;margin:10px 0 6px}
+.steps p{color:var(--muted);font-size:15px}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.about .glass{padding:22px}
+.about h3{font-size:18px;margin-bottom:6px}
+.about p{color:var(--muted);font-size:15px}
+@media(max-width:760px){.steps,.about{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* avatar + messages */
+.av{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;color:#fff}
+.av.lg{width:52px;height:52px;border-radius:16px;font-size:19px}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;overflow-wrap:anywhere;animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(6px);opacity:.4}}
+.m.them{align-self:flex-start;background:var(--glass-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,var(--violet),#a855f7);color:#fff;border-bottom-right-radius:5px;box-shadow:0 0 18px rgba(139,92,246,.35)}
+.m .who{display:block;font-size:12px;font-weight:600;color:var(--neon);margin-bottom:2px}
+.sys{align-self:center;font-size:13px;color:var(--muted);padding:4px 12px;border-radius:99px;border:1px dashed var(--line);text-align:center}
+.typing{align-self:flex-start;display:inline-flex;gap:4px;padding:13px 14px;border-radius:16px;background:var(--glass-2);border:1px solid var(--line)}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--neon);animation:bob 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{30%{transform:translateY(-4px);opacity:.5}}
+
+/* chat */
+.chat{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.panel{display:flex;flex-direction:column;height:clamp(500px,76vh,760px);overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.top .id{min-width:0;flex:1}
+.top .id strong{display:block;font-family:var(--display);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .id small{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);padding:5px 10px;border:1px solid var(--line);border-radius:99px}
+.scroll{flex:1;overflow-y:auto;padding:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.controls .sp{flex:1}
+.composer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);position:relative}
+.composer input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font:inherit}
+.composer input:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 3px rgba(192,132,252,.18)}
+.emoji{position:absolute;bottom:64px;left:16px;display:none;grid-template-columns:repeat(6,1fr);gap:4px;padding:10px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:5}
+.emoji.on{display:grid}
+.emoji button{background:none;border:0;font-size:20px;padding:6px;border-radius:8px}
+.emoji button:hover{background:var(--glass-2)}
+.side{display:flex;flex-direction:column;gap:16px}
+.side .glass{padding:16px}
+.side h3{font-size:14px;font-family:var(--body);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.me-card{display:flex;align-items:center;gap:12px}
+.me-card strong{font-family:var(--display);font-size:17px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:500}
+button.chip:hover{background:var(--glass-2)}
+.chip[aria-pressed="true"],.chip.shared{background:rgba(139,92,246,.28);border-color:var(--neon);box-shadow:0 0 14px rgba(139,92,246,.4)}
+.tips{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:6px}
+.setup{max-width:520px;margin:auto;display:grid;gap:18px;padding:8px}
+.setup h2{font-size:26px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.check input{margin-top:3px;accent-color:var(--violet);width:16px;height:16px;flex:none}
+.center{flex:1;display:grid;place-items:center;text-align:center;padding:24px;overflow-y:auto}
+.ring{width:64px;height:64px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--neon);animation:spin 1s linear infinite;margin:0 auto 16px;box-shadow:0 0 30px rgba(139,92,246,.4)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.chat{grid-template-columns:1fr}}
+
+/* rooms */
+.rooms{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+.roomlist{display:grid;gap:10px;align-content:start}
+.room{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;width:100%}
+.room:hover{background:var(--glass-2)}
+.room[aria-pressed="true"]{border-color:var(--neon);box-shadow:var(--glow)}
+.room b{font-family:var(--display);font-size:16px;display:block}
+.room small{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+.room .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--glass-2);flex:none}
+@media(max-width:900px){.rooms{grid-template-columns:1fr}}
+
+/* safety */
+.pagehead{margin-bottom:28px}
+.pagehead h1{font-size:clamp(32px,4.4vw,48px);margin-bottom:10px}
+.pagehead p{color:var(--muted);max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.cards .glass{padding:22px}
+.cards h3{font-size:19px;margin-bottom:8px}
+.cards p,.cards li{color:var(--muted);font-size:15px}
+.cards ul{margin:0;padding-left:18px;display:grid;gap:6px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(4,3,9,.7);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,100%);display:grid;gap:14px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.modal h2{font-size:22px}
+.modal label{display:flex;gap:10px;align-items:center;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.modal label:has(input:checked){border-color:var(--neon);background:rgba(139,92,246,.18)}
+.modal input{accent-color:var(--violet)}
+.modal .row{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--bg-2);border:1px solid var(--neon);border-radius:12px;padding:12px 18px;font-size:14px;z-index:60;transition:transform .25s;box-shadow:var(--glow);max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <button class="logo" data-go="home" aria-label="Buttery Chat home"><i></i>Buttery Chat</button>
+    <nav class="links" aria-label="Main">
+      <button data-scroll="how">How it works</button>
+      <button data-go="rooms">Rooms</button>
+      <button data-go="safety">Safety</button>
+      <button data-scroll="about">About</button>
+    </nav>
+    <button class="btn primary sm" data-go="chat">Start chatting</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<main id="v-home" class="view">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> 18+ only · no sign-up</span>
+        <h1><span>No identity.</span><span>No expectations.</span><span class="lit">Just conversations.</span></h1>
+        <p class="sub">Meet strangers, share thoughts, laugh, vent or talk about absolutely anything. No profiles, no pressure.</p>
+        <div class="cta">
+          <button class="btn primary" data-go="chat">Start Anonymous Chat</button>
+          <button class="btn" data-go="rooms">Explore Chat Rooms</button>
+        </div>
+        <div class="facts">
+          <span><span class="dot"></span><b id="online">0</b> people online now</span>
+          <span>◆ Anonymous by design</span>
+          <span>⚡ Instant matching</span>
+        </div>
+      </div>
+      <div class="glass preview" aria-label="Sample conversation"><p class="muted" style="font-size:12px;margin-bottom:10px">Sample conversation</p>
+        <div class="bar"><span class="av" id="pvAv"></span><div><strong style="font-family:var(--display)">MidnightFox</strong><div class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center"><span class="dot"></span>connected · you both like Music</div></div></div>
+        <div class="msgs" id="pvMsgs"></div>
+      </div>
+    </div>
+
+    <section class="block" id="how">
+      <h2>Three taps to a conversation</h2>
+      <p>No email, no profile photo, no follower count. You get a throwaway name and a stranger to talk to.</p>
+      <div class="steps">
+        <div class="glass"><span class="n">01</span><h3>Pick what you're into</h3><p>Choose a few interests, or skip them. We try to pair you with someone who picked the same ones.</p></div>
+        <div class="glass"><span class="n">02</span><h3>Get a temporary name</h3><p>You become SilentSoul or CosmicStranger for one session. Close the tab and the name is gone.</p></div>
+        <div class="glass"><span class="n">03</span><h3>Talk, or tap Next</h3><p>Stay as long as the chat is good. One tap finds someone new, and one tap reports anyone who crosses a line.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="about">
+      <h2>Why Buttery Chat exists</h2>
+      <p>Some things are easier to say to someone who doesn't know you. Buttery Chat is a place for those conversations.</p>
+      <div class="about">
+        <div class="glass"><h3>Nothing to perform</h3><p>There are no profiles to polish and no history that follows you. Each chat starts from zero.</p></div>
+        <div class="glass"><h3>Anonymous, still moderated</h3><p>Rate limits, spam filters, reporting and blocking are part of the product from day one. <a href="#safety">See how safety works</a>.</p></div>
+        <div class="glass"><h3>Text first</h3><p>One-to-one text chat, interest matching and topic rooms are live. Voice and video come later.</p></div>
+        <div class="glass"><h3>Adults only</h3><p>Buttery Chat is for people aged 18 and over. You confirm your age before every first match.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- CHAT -->
+<main id="v-chat" class="view">
+  <div class="wrap chat">
+    <div class="glass panel">
+      <div class="top">
+        <span class="av" id="themAv"></span>
+        <div class="id"><strong id="themName">No one yet</strong><small><span class="dot off" id="stDot"></span><span id="stText">Not connected</span></small></div>
+        <span class="timer" id="timer" title="Time in this conversation">00:00</span>
+      </div>
+      <div id="stage" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+      <div class="controls">
+        <button class="btn sm primary" id="bNext">Find next stranger</button>
+        <button class="btn sm" id="bEnd">End conversation</button>
+        <span class="sp"></span>
+        <button class="btn sm danger" id="bReport">Report &amp; block</button>
+      </div>
+      <form class="composer" id="form" autocomplete="off">
+        <div class="emoji" id="emoji"></div>
+        <button type="button" class="btn sm" id="bEmoji" aria-label="Add emoji">😊</button>
+        <input id="msg" maxlength="500" placeholder="Say something…" aria-label="Message">
+        <button class="btn primary sm" id="bSend">Send</button>
+      </form>
+    </div>
+    <aside class="side">
+      <div class="glass"><h3>You are</h3><div class="me-card"><span class="av lg" id="meAv"></span><div><strong id="meName"></strong><button class="btn sm" id="bReroll" style="margin-top:6px">New name</button></div></div></div>
+      <div class="glass"><h3>Interests</h3><div class="chips" id="sideChips"></div><p class="muted" style="font-size:13px;margin-top:10px" id="sharedNote">Glowing chips are ones you share with this stranger.</p></div>
+      <div class="glass"><h3>Stay safe</h3><ul class="tips"><li>Keep your real name, phone and address to yourself.</li><li>Don't open links from strangers.</li><li>Report anything abusive. The stranger is blocked at once.</li></ul><button class="btn sm" data-go="safety" style="margin-top:12px">Safety centre</button></div>
+    </aside>
+  </div>
+</main>
+
+<!-- ROOMS -->
+<main id="v-rooms" class="view">
+  <div class="wrap">
+    <div class="pagehead"><h1>Chat rooms</h1><p>Open rooms by topic. Walk in under your temporary name, say something, leave whenever.</p></div>
+    <div class="rooms">
+      <div class="roomlist" id="roomList"></div>
+      <div class="glass panel">
+        <div class="top"><span class="room"><span class="ic" id="rIc"></span></span><div class="id"><strong id="rName"></strong><small><span class="dot"></span><span id="rCount"></span></small></div></div>
+        <div class="scroll"><div class="msgs" id="rMsgs"></div></div>
+        <form class="composer" id="rForm" autocomplete="off">
+          <input id="rMsg" maxlength="500" placeholder="Message the room…" aria-label="Room message">
+          <button class="btn primary sm">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SAFETY -->
+<main id="v-safety" class="view">
+  <div class="wrap">
+    <div class="pagehead"><h1>Safety centre</h1><p>Anonymous does not mean unmoderated. This is what Buttery Chat does, and what we ask of you.</p></div>
+    <div class="cards">
+      <div class="glass"><h3>Community guidelines</h3><ul><li>No harassment, threats or hate speech.</li><li>No sexual content involving anyone, and none directed at someone who hasn't asked for it.</li><li>No spam, scams or advertising.</li><li>No sharing other people's personal information.</li></ul></div>
+      <div class="glass"><h3>Report and block</h3><p>Every chat has a Report &amp; block button. Reporting ends the chat, blocks the stranger from matching with you again and sends the last 20 messages to moderators for review.</p></div>
+      <div class="glass"><h3>What we store</h3><ul><li>No account, email or phone number.</li><li>1-to-1 messages are dropped when a chat ends, unless it was reported.</li><li>Rooms keep only their last 30 messages, in memory.</li><li>A hashed network identifier is kept to enforce blocks and bans.</li></ul></div>
+      <div class="glass"><h3>Age safeguards</h3><p>Buttery Chat is strictly 18+. You confirm your age before matching, and you can report anyone who seems under 18.</p></div>
+      <div class="glass"><h3>Spam and rate limits</h3><p>Sending more than five messages in five seconds drops the extra ones. Anyone reported by several different people is blocked for 24 hours.</p></div>
+      <div class="glass"><h3>If you need help now</h3><p>Buttery Chat is not a crisis service. If you or someone you're talking to is in danger, contact local emergency services or a helpline in your country.</p></div>
+    </div>
+    <div class="cta"><button class="btn primary" data-go="chat">Start Anonymous Chat</button></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>Buttery Chat · placeholder name · 18+</span><span>Community guidelines · Privacy · Contact</span></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form class="box" id="rpForm">
+    <h2 id="mTitle">Report this stranger</h2>
+    <p class="muted" style="font-size:14px">Pick the closest reason. The chat ends and they are blocked.</p>
+    <label><input type="radio" name="why" value="Harassment" id="why1" checked>Harassment or threats</label>
+    <label><input type="radio" name="why" value="Sexual content" id="why2">Unwanted sexual content</label>
+    <label><input type="radio" name="why" value="Spam" id="why3">Spam or scam</label>
+    <label><input type="radio" name="why" value="Underage" id="why4">Seems under 18</label>
+    <div class="row"><button type="button" class="btn sm" id="rpCancel">Cancel</button><button class="btn sm primary">Report &amp; block</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const INTERESTS=["Music","Gaming","Movies","Late night talks","Relationships","Random thoughts","Books","Travel","Memes","Cricket","Tech","Food"];
+const EMOJI=["😊","😂","🥲","😅","😍","🤔","😴","🙃","👍","🙏","🔥","💜","🎧","🎮","🌙","✨","👋","🫠"];
+const ROOMS=[{id:"music",n:"Music lovers",i:"🎧"},{id:"late-night",n:"Late night talks",i:"🌙"},{id:"gaming",n:"Gaming",i:"🎮"},{id:"relationships",n:"Relationships",i:"💜"},{id:"random",n:"Random thoughts",i:"💭"}];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function paint(el,name){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%360;
+  el.style.background=`linear-gradient(135deg,hsl(${h} 80% 58%),hsl(${(h+60)%360} 85% 48%))`;
+  el.textContent=name.replace(/[a-z]/g,"").slice(0,2);}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),3200);}
+function bubble(box,text,cls,who){const d=document.createElement("div");d.className=cls;
+  if(who){const s=document.createElement("span");s.className="who";s.textContent=who;d.appendChild(s);}
+  d.appendChild(document.createTextNode(text));box.appendChild(d);
+  const sc=box.closest(".scroll");if(sc)sc.scrollTop=sc.scrollHeight;return d;}
+function typingEl(box){const d=document.createElement("div");d.className="typing";d.innerHTML="<i></i><i></i><i></i>";box.appendChild(d);
+  const sc=box.closest(".scroll");if(sc)sc.scrollTop=sc.scrollHeight;return d;}
+
+/* ---------- router ---------- */
+const VIEWS=["home","chat","rooms","safety"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+  VIEWS.forEach(n=>$("v-"+n).classList.toggle("on",n===v));
+  document.querySelectorAll(".links [data-go]").forEach(b=>b.removeAttribute("aria-current"));
+  const cur=document.querySelector('.links [data-go="'+v+'"]');if(cur)cur.setAttribute("aria-current","page");
+  if(v==="rooms"){if(!room)openRoom(ROOMS[1]);}else if(room){send({t:"leave_room"});room=null;}
+  window.scrollTo(0,0);}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return;}
+  const s=e.target.closest("[data-scroll]");if(s){const go=()=>$(s.dataset.scroll).scrollIntoView({behavior:"smooth"});
+    if(!$("v-home").classList.contains("on")){location.hash="home";setTimeout(go,60);}else go();}});
+window.addEventListener("hashchange",route);
+
+/* ---------- home preview (a sample, not a live chat) ---------- */
+paint($("pvAv"),"MidnightFox");
+const PV=[["them","ok honest question. what song is stuck in your head right now"],["me","an old Arijit one. no idea why 😅"],["them","3am playlists do that to people"],["me","what about you?"],["them","lo-fi rain sounds. I am very predictable"]];
+PV.slice(0,3).forEach(m=>bubble($("pvMsgs"),m[1],"m "+m[0]));
+(async()=>{for(const m of PV.slice(3)){await wait(1800);if(m[0]==="them"){const t=typingEl($("pvMsgs"));await wait(1300);t.remove();}bubble($("pvMsgs"),m[1],"m "+m[0]);}})();
+
+/* ---------- connection ---------- */
+const S={me:"…",mine:new Set(),them:null,theirs:[],state:"setup",t0:0,tick:null,ageOk:false,typing:null,typingT:0,lastTyped:0};
+let ws=null,room=null,roomCounts={};
+function send(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true;}return false;}
+function open(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onopen=()=>{if(room)send({t:"join",room:room.id});};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}handle(m);};
+  ws.onclose=()=>{if(S.state==="live")end("Connection lost.");else if(S.state==="wait")setup();
+    if(!open.banned)setTimeout(open,2500);};
+}
+function handle(m){switch(m.t){
+  case "hello":S.me=m.name;setMe();break;
+  case "online":$("online").textContent=Number(m.n).toLocaleString("en-US");roomCounts=m.rooms||{};paintCounts();break;
+  case "matched":matched(m);break;
+  case "msg":if(S.state==="live"){clearTyping();bubble($("msgs"),m.text,"m them");}break;
+  case "typing":if(S.state==="live"){if(!S.typing){S.typing=typingEl($("msgs"));status("on","Typing…");}clearTimeout(S.typingT);S.typingT=setTimeout(clearTyping,3000);}break;
+  case "ended":end(S.them+(m.why==="skipped"?" skipped to someone else.":" left the chat.")+" Tap Find a stranger to meet someone new.");break;
+  case "room":if(room&&m.room===room.id){const b=$("rMsgs");b.innerHTML="";bubble(b,"You joined "+room.n+" as "+S.me+". Be kind.","sys");m.history.forEach(h=>bubble(b,h.text,"m them",h.name));}break;
+  case "room_msg":if(room&&m.room===room.id){const b=$("rMsgs");bubble(b,m.text,"m them",m.name);if(b.children.length>120)b.firstChild.remove();}break;
+  case "slow":toast("Slow down a little. Your last message was not sent.");break;
+  case "banned":open.banned=true;toast("You have been temporarily blocked after multiple reports.");break;
+  case "error":toast(m.msg);break;}}
+function clearTyping(){if(S.typing){S.typing.remove();S.typing=null;}if(S.state==="live")status("on","Connected");}
+
+/* ---------- 1-to-1 chat ---------- */
+function setMe(){$("meName").textContent=S.me;paint($("meAv"),S.me);}
+$("bReroll").onclick=()=>{if(S.state==="live")toast("You can change your name between chats.");else send({t:"rename"});};
+function status(kind,text){$("stDot").className="dot"+(kind==="on"?"":kind==="wait"?" wait":" off");$("stText").textContent=text;}
+function chips(){const box=$("sideChips");box.innerHTML="";
+  const live=S.state==="live";const list=live?[...new Set([...S.mine,...S.theirs])]:INTERESTS;
+  if(live&&!list.length){box.innerHTML='<span class="muted" style="font-size:14px">No interests picked on either side.</span>';}
+  list.forEach(n=>{const b=document.createElement(live?"span":"button");b.className="chip";b.textContent=n;
+    if(live){if(S.mine.has(n)&&S.theirs.includes(n))b.classList.add("shared");}
+    else{b.type="button";b.setAttribute("aria-pressed",S.mine.has(n));b.onclick=()=>{S.mine.has(n)?S.mine.delete(n):S.mine.add(n);chips();if(S.state==="setup")setup();};}
+    box.appendChild(b);});
+  $("sharedNote").textContent=live?"Glowing chips are ones you share with this stranger.":"Pick a few before you match. Changes apply to your next stranger.";}
+function enable(){const live=S.state==="live";["msg","bSend","bEmoji","bEnd","bReport"].forEach(i=>$(i).disabled=!live);
+  $("bNext").disabled=S.state==="setup";$("bNext").textContent=S.state==="live"?"Find next stranger":S.state==="wait"?"Cancel search":"Find a stranger";}
+function idleTop(){clearInterval(S.tick);$("timer").textContent="00:00";$("themAv").textContent="";$("themAv").style.background="var(--glass-2)";}
+function setup(){S.state="setup";idleTop();$("themName").textContent="No one yet";status("off","Not connected");
+  const st=$("stage");st.innerHTML="";const c=document.createElement("div");c.className="center";
+  c.innerHTML='<div class="setup"><h2>What do you want to talk about?</h2><p class="muted">Pick any interests. We look for someone who chose the same ones. You can also skip this.</p><div class="chips" id="setChips" style="justify-content:center"></div><label class="check" style="text-align:left"><input type="checkbox" id="age"><span>I am 18 or older and I agree to the <a href="#safety">community guidelines</a>.</span></label><div><button class="btn primary" id="bGo">Find a stranger</button></div></div>';
+  st.appendChild(c);
+  INTERESTS.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.setAttribute("aria-pressed",S.mine.has(n));
+    b.onclick=()=>{S.mine.has(n)?S.mine.delete(n):S.mine.add(n);b.setAttribute("aria-pressed",S.mine.has(n));chips();};$("setChips").appendChild(b);});
+  $("age").checked=S.ageOk;$("age").onchange=e=>S.ageOk=e.target.checked;
+  $("bGo").onclick=()=>{if(!S.ageOk){toast("Confirm you are 18 or older to continue.");$("age").focus();return;}find();};
+  enable();chips();}
+function find(){
+  if(!send({t:"find",age:true,interests:[...S.mine]})){toast("Can't reach the chat server. Retrying…");return;}
+  S.state="wait";idleTop();enable();$("themName").textContent="Looking…";
+  status("wait","Finding someone"+(S.mine.size?" who likes "+[...S.mine][0]:""));
+  $("stage").innerHTML='<div class="center"><div><div class="ring"></div><p class="muted">Waiting for a stranger to join…</p></div></div>';}
+function matched(m){S.them=m.name;S.theirs=m.interests||[];S.state="live";S.typing=null;
+  $("themName").textContent=S.them;paint($("themAv"),S.them);status("on","Connected");
+  $("stage").innerHTML='<div class="scroll"><div class="msgs" id="msgs"></div></div>';
+  const shared=S.theirs.filter(x=>S.mine.has(x));
+  bubble($("msgs"),"You're now chatting with "+S.them+(shared.length?". You both like "+shared.join(" and ")+".":". Say hi."),"sys");
+  S.t0=Date.now();clearInterval(S.tick);S.tick=setInterval(()=>{const s=Math.floor((Date.now()-S.t0)/1000);$("timer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");},1000);
+  enable();chips();$("msg").focus();}
+function end(msg){if(S.state!=="live")return;clearTyping();S.state="ended";clearInterval(S.tick);status("off","Disconnected");
+  bubble($("msgs"),msg,"sys");enable();chips();}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("msg").value.trim();if(!v||S.state!=="live")return;
+  if(!send({t:"msg",text:v})){toast("Not connected. Message not sent.");return;}
+  bubble($("msgs"),v,"m me");$("msg").value="";$("emoji").classList.remove("on");};
+$("msg").oninput=()=>{const now=Date.now();if(S.state==="live"&&now-S.lastTyped>1500){S.lastTyped=now;send({t:"typing"});}};
+$("bNext").onclick=()=>{if(S.state==="wait"){send({t:"leave"});setup();return;}
+  if(S.state==="live")end("You skipped "+S.them+".");find();};
+$("bEnd").onclick=()=>{send({t:"leave"});end("You ended the conversation. Tap Find a stranger to meet someone new.");};
+EMOJI.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=()=>{$("msg").value+=x;$("msg").focus();};$("emoji").appendChild(b);});
+$("bEmoji").onclick=()=>$("emoji").classList.toggle("on");
+$("bReport").onclick=()=>$("modal").classList.add("on");
+$("rpCancel").onclick=()=>$("modal").classList.remove("on");
+$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.remove("on");};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("modal").classList.remove("on");$("emoji").classList.remove("on");}});
+$("rpForm").onsubmit=e=>{e.preventDefault();$("modal").classList.remove("on");if(S.state!=="live")return;
+  const why=(document.querySelector('input[name="why"]:checked')||{}).value||"Other";
+  if(!send({t:"report",reason:why})){toast("Not connected. Report not sent.");return;}
+  end(S.them+" was reported and blocked. You won't be matched with them again.");toast("Report sent to moderators.");};
+
+/* ---------- rooms ---------- */
+function paintCounts(){document.querySelectorAll("#roomList .room").forEach(b=>{b.querySelector("small span:last-child").textContent=(roomCounts[b.dataset.id]||0)+" here";});
+  if(room)$("rCount").textContent=(roomCounts[room.id]||0)+" people here";}
+function openRoom(r){room=r;$("rName").textContent=r.n;$("rIc").textContent=r.i;
+  document.querySelectorAll("#roomList .room").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===r.id));
+  $("rMsgs").innerHTML="";bubble($("rMsgs"),"Joining "+r.n+"…","sys");paintCounts();send({t:"join",room:r.id});}
+ROOMS.forEach(r=>{const b=document.createElement("button");b.className="glass room";b.dataset.id=r.id;
+  b.innerHTML='<span class="ic"></span><span><b></b><small><span class="dot"></span><span>0 here</span></small></span>';
+  b.querySelector(".ic").textContent=r.i;b.querySelector("b").textContent=r.n;b.onclick=()=>openRoom(r);$("roomList").appendChild(b);});
+$("rName").textContent=ROOMS[1].n;$("rIc").textContent=ROOMS[1].i;
+$("rForm").onsubmit=e=>{e.preventDefault();const v=$("rMsg").value.trim();if(!v||!room)return;
+  if(!send({t:"room_msg",text:v})){toast("Not connected. Message not sent.");return;}
+  bubble($("rMsgs"),v,"m me");$("rMsg").value="";};
+
+setMe();setup();open();route();
+})();
+</script>
+</body>
+</html>
