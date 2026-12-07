@@ -52,6 +52,8 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .mark svg{width:20px;height:20px;stroke:#fff;stroke-width:2.4}
 .mark.lg{width:64px;height:64px;border-radius:20px}
 .mark.lg svg{width:36px;height:36px}
+.mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.mark:has(img){background:none;box-shadow:none}
 .logo b{color:var(--butter)}
 .newchat{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--violet),#6d28d9);color:#fff;font-weight:600;font-size:16px;margin-bottom:10px;box-shadow:0 8px 24px rgba(109,40,217,.35)}
 .navi{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:500;text-align:left}
@@ -293,7 +295,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 <div class="app">
   <!-- desktop sidebar -->
   <aside class="side" aria-label="Main">
-    <button class="logo" data-go="home"><span class="mark"><svg><use href="#i-mask"/></svg></span>Buttery<b>Chat</b></button>
+    <button class="logo" data-go="home"><span class="mark"><img src="/logo.png" alt=""></span>Buttery<b>Chat</b></button>
     <button class="newchat" data-start><svg><use href="#i-chat"/></svg>New chat</button>
     <button class="navi" data-go="home" data-tab="chat"><svg><use href="#i-chat"/></svg>Chat</button>
     <button class="navi" data-go="friends" data-tab="friends"><svg><use href="#i-users"/></svg>Friends<span class="badge" data-unread hidden></span></button>
@@ -309,7 +311,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
       <div class="page">
         <div class="col">
           <div class="hero">
-            <span class="mark lg"><svg><use href="#i-mask"/></svg></span>
+            <span class="mark lg"><img src="/logo.png" alt=""></span>
             <h1>Buttery <b>Chat</b></h1>
             <p>Talk to a stranger. No sign-up, no profile, no pressure.</p>
             <span class="online"><span class="dot"></span><b data-online>0</b> online now</span>
