@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0b0914">
 <meta name="description" content="Buttery Chat: talk to strangers anonymously. No sign-up, no profile. 18+ only.">
 <title>Buttery Chat</title>
+<link rel="icon" type="image/png" href="/logo-icon.png">
+<link rel="apple-touch-icon" href="/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
@@ -53,7 +55,8 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .mark.lg{width:64px;height:64px;border-radius:20px}
 .mark.lg svg{width:36px;height:36px}
 .mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-.mark:has(img){background:none;box-shadow:none}
+.mark:has(img){background:none}
+.brand{display:block;width:min(340px,78vw);height:auto;border-radius:28px;box-shadow:0 20px 60px rgba(139,92,246,.3)}
 .logo b{color:var(--butter)}
 .newchat{display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--violet),#6d28d9);color:#fff;font-weight:600;font-size:16px;margin-bottom:10px;box-shadow:0 8px 24px rgba(109,40,217,.35)}
 .navi{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:500;text-align:left}
@@ -121,7 +124,8 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .ints-off .intbody{display:none}
 .check{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--muted);cursor:pointer}
 .check input{margin-top:2px;accent-color:var(--violet);width:20px;height:20px;flex:none}
-.startbar{position:sticky;bottom:0;padding:14px 0 4px;background:linear-gradient(to top,var(--bg-2) 70%,transparent);display:grid;gap:10px}
+.startbar{position:sticky;bottom:0;padding:12px 0 4px;background:var(--bg-2);display:grid;gap:10px;z-index:2}
+.startbar::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;background:linear-gradient(to top,var(--bg-2),transparent);pointer-events:none}
 .start{width:100%;padding:17px 20px;font-size:18px;font-weight:700;border-radius:20px;font-family:var(--display);letter-spacing:.01em}
 .start svg{width:24px;height:24px}
 .minor{display:flex;justify-content:center;gap:18px;font-size:14px}
@@ -260,6 +264,8 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .cards{grid-template-columns:1fr}
   .resume{bottom:12px}
   .m{max-width:86%}
+  .brand{width:min(210px,56vw);border-radius:20px}
+  .hero{gap:10px;padding-top:0}
   .timer{display:none}
   .head{gap:4px}
   .head .icon{width:40px}
@@ -295,7 +301,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 <div class="app">
   <!-- desktop sidebar -->
   <aside class="side" aria-label="Main">
-    <button class="logo" data-go="home"><span class="mark"><img src="/logo.png" alt=""></span>Buttery<b>Chat</b></button>
+    <button class="logo" data-go="home"><span class="mark"><img src="/logo-icon.png" alt=""></span>Buttery<b>Chat</b></button>
     <button class="newchat" data-start><svg><use href="#i-chat"/></svg>New chat</button>
     <button class="navi" data-go="home" data-tab="chat"><svg><use href="#i-chat"/></svg>Chat</button>
     <button class="navi" data-go="friends" data-tab="friends"><svg><use href="#i-users"/></svg>Friends<span class="badge" data-unread hidden></span></button>
@@ -311,8 +317,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
       <div class="page">
         <div class="col">
           <div class="hero">
-            <span class="mark lg"><img src="/logo.png" alt=""></span>
-            <h1>Buttery <b>Chat</b></h1>
+            <h1><img class="brand" src="/logo.png" alt="Buttery Chat" width="720" height="552"></h1>
             <p>Talk to a stranger. No sign-up, no profile, no pressure.</p>
             <span class="online"><span class="dot"></span><b data-online>0</b> online now</span>
           </div>
