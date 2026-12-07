@@ -18,6 +18,14 @@ const FRIENDS_FILE = path.join(DATA_DIR, "friends.json");
 const GIPHY_KEY = process.env.GIPHY_API_KEY || "";
 const GIPHY_RATING = process.env.GIPHY_RATING || "pg-13";
 const IMAGES_ON = process.env.IMAGES !== "off";
+const VIDEO_ON = process.env.VIDEO !== "off";
+// Video calls are peer-to-peer (WebRTC). STUN finds a direct route; TURN relays when there is none.
+const ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+if (process.env.TURN_URLS) ICE.push({ urls: process.env.TURN_URLS.split(",").map(u => u.trim()).filter(Boolean),
+  username: process.env.TURN_USERNAME || "", credential: process.env.TURN_CREDENTIAL || "" });
+// With VIDEO_RELAY_ONLY=1 (and TURN set), video always goes through TURN, so strangers never see each other's IP address.
+const RELAY_ONLY = process.env.VIDEO_RELAY_ONLY === "1" && !!process.env.TURN_URLS;
+const FEATURES = () => ({ gifs: !!GIPHY_KEY, images: IMAGES_ON, video: VIDEO_ON, ice: ICE, relayOnly: RELAY_ONLY });
 
 const MAX_LEN = 500;                    // characters per text message
 const MAX_IMAGE = 1400000;              // characters of a data: URL (about 1 MB of image)
@@ -169,16 +177,18 @@ function unpair(c, why) {
 function findMatch(c) {
   let best = null, bestScore = -1;
   for (const w of waiting) {
-    if (w === c || isBlocked(c, w)) continue;
+    if (w === c || w.mode !== c.mode || isBlocked(c, w)) continue;
     const score = w.interests.filter(i => c.interests.includes(i)).length;
     if (score > bestScore) { best = w; bestScore = score; }
   }
   if (!best) { waiting.push(c); return send(c, { t: "waiting" }); }
   waiting = waiting.filter(w => w !== best);
-  c.partner = best; best.partner = c; c.log = best.log = [];
+  c.partner = best; best.partner = c; c.log = best.log = []; c.rtcCount = best.rtcCount = 0;
   const already = c.uid && best.uid && areFriends(c.uid, best.uid);
-  send(c, { t: "matched", name: best.name, interests: best.interests, friends: already });
-  send(best, { t: "matched", name: c.name, interests: c.interests, friends: already });
+  const video = c.mode === "video";
+  // The person who just arrived starts the video call; the one who was waiting answers.
+  send(c, { t: "matched", name: best.name, interests: best.interests, friends: already, video, initiator: video });
+  send(best, { t: "matched", name: c.name, interests: c.interests, friends: already, video, initiator: false });
 }
 function leaveRoom(c) { if (c.room) { rooms.get(c.room).members.delete(c); c.room = null; } }
 
@@ -224,13 +234,13 @@ function recordReport(c, targetIp, targetName, reason, messages) {
 /* ---------- connections ---------- */
 wss.on("connection", (ws, req) => {
   const ip = hashIp(clientIp(req));
-  const c = { ws, ip, uid: null, name: newName(), interests: [], partner: null, room: null,
+  const c = { ws, ip, uid: null, name: newName(), interests: [], mode: "text", rtcCount: 0, partner: null, room: null,
     stamps: [], imgStamps: [], log: null, friendAsk: false, dmLog: new Map(), alive: true };
   if ((bans.get(ip) || 0) > Date.now()) { send(c, { t: "banned" }); return ws.close(); }
   let n = 0; for (const o of clients) if (o.ip === ip) n++;
   if (n >= MAX_CONN_PER_IP) { send(c, { t: "error", msg: "Too many open tabs from your network." }); return ws.close(); }
   clients.add(c);
-  send(c, { t: "hello", name: c.name, features: { gifs: !!GIPHY_KEY, images: IMAGES_ON } });
+  send(c, { t: "hello", name: c.name, features: FEATURES() });
   broadcastCounts();
 
   ws.on("pong", () => { c.alive = true; });
@@ -253,6 +263,7 @@ wss.on("connection", (ws, req) => {
       case "find":
         if (m.age !== true) return send(c, { t: "error", msg: "You must confirm you are 18 or older." });
         unpair(c, "skipped");
+        c.mode = m.mode === "video" && VIDEO_ON ? "video" : "text";
         c.interests = Array.isArray(m.interests) ? m.interests.slice(0, 12).map(x => clean(x).slice(0, 30)).filter(Boolean) : [];
         findMatch(c); break;
       case "leave": unpair(c, "left"); break;
@@ -263,13 +274,20 @@ wss.on("connection", (ws, req) => {
         send(c.partner, { t: "msg", ...p }); break;
       }
       case "typing": if (c.partner) send(c.partner, { t: "typing" }); break;
+      // Video call setup (offer, answer, network candidates), passed straight to the partner.
+      case "rtc": {
+        const p = c.partner;
+        if (!p || c.mode !== "video" || p.mode !== "video" || !m.data || typeof m.data !== "object") return;
+        if (++c.rtcCount > 300 || JSON.stringify(m.data).length > 30000) return;
+        send(p, { t: "rtc", data: m.data }); break;
+      }
       case "report": {
         const p = c.partner; if (!p) return;
         addBlock(c.ip, p.ip); if (c.uid && p.uid) { addBlock(c.uid, p.uid); if (areFriends(c.uid, p.uid)) unfriend(c.uid, p.uid); }
         const log = c.log; unpair(c, "left");
         recordReport(c, p.ip, p.name, m.reason, log); break;
       }
-      case "rename": if (!c.partner) { c.name = newName(); send(c, { t: "hello", name: c.name, features: { gifs: !!GIPHY_KEY, images: IMAGES_ON } }); } break;
+      case "rename": if (!c.partner) { c.name = newName(); send(c, { t: "hello", name: c.name, features: FEATURES() }); } break;
 
       case "friend_req": {
         const p = c.partner;
